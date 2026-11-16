@@ -1703,9 +1703,25 @@
 
   function erroCod(code, msg){ const e = new Error(msg || code); e.code = code; return e; }
   // Todo pedido vai por POST com a senha; a planilha só responde se a senha estiver certa.
+  // O Google às vezes engasga: o pedido fica parado ou volta com erro 503, e na tentativa seguinte passa.
+  // Por isso cada tentativa tem prazo curto e o painel tenta de novo sozinho, até 3 vezes.
+  // Repetir é seguro: cada venda é gravada pelo seu id, então gravar de novo não duplica nada.
   async function postJSON(url, payload, ms){
+    const PRAZOS_PLANILHA = [12000, 15000, 20000]; // prazo de cada tentativa (ms)
+    let erro;
+    for(let i = 0; i < PRAZOS_PLANILHA.length; i++){
+      if(i > 0){ avisarDemora(); await new Promise(r=>setTimeout(r, 1000 * i)); }
+      try{ return await postUmaVez(url, payload, ms || PRAZOS_PLANILHA[i]); }
+      catch(e){ erro = e; if(e.code !== 'rede' && e.code !== 'resposta') throw e; }
+    }
+    throw erro;
+  }
+  function avisarDemora(){
+    try{ if(els.lockOverlay.classList.contains('open')) els.lockError.textContent = 'A planilha está demorando para responder. Tentando de novo…'; }catch(e){}
+  }
+  async function postUmaVez(url, payload, ms){
     const ctrl = typeof AbortController!=='undefined' ? new AbortController() : null;
-    const timer = ctrl ? setTimeout(()=>ctrl.abort(), ms || 30000) : 0;
+    const timer = ctrl ? setTimeout(()=>ctrl.abort(), ms) : 0;
     try{
       const res = await fetch(url, { method:'POST', cache:'no-store', body: JSON.stringify(Object.assign({}, payload, {senha:SENHA})), signal: ctrl ? ctrl.signal : undefined });
       if(!res.ok) throw erroCod('rede', 'http '+res.status);
@@ -1717,7 +1733,7 @@
       }
       return data || {};
     }catch(e){
-      if(e && e.code) throw e;
+      if(e && typeof e.code === 'string') throw e; // nossos códigos; o erro de prazo esgotado do navegador também tem .code (número)
       throw erroCod('rede', String((e && e.message) || e));
     }finally{ if(timer) clearTimeout(timer); }
   }
@@ -1732,7 +1748,7 @@
     if(c==='sem-senha') return 'A senha ainda não foi cadastrada nesta planilha.';
     if(c==='script-antigo') return 'A planilha está sendo atualizada. Tente de novo em alguns minutos.';
     if(c==='so-master') return 'Só o painel master pode alterar metas.';
-    return 'Não consegui falar com a planilha. Confira a internet e tente de novo.';
+    return 'A planilha do Google não respondeu agora. Confira a internet e tente de novo em instantes.';
   }
   function pedirSenha(msg){
     SENHA = '';
