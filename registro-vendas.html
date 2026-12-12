@@ -407,6 +407,43 @@
   .app-passos li{margin-bottom:6px;}
   .app-passos b{color:var(--text);}
   .app-nota{font-size:12.5px; color:var(--text-faint); margin:10px 0 0; line-height:1.5;}
+
+  /* ===== v6: operadoras ===== */
+  .op-grupo h2{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap;}
+  .op-cont{font-size:12px; font-weight:500; color:var(--text-faint);}
+  .op-row{display:grid; grid-template-columns:200px minmax(0,1fr) auto auto auto; gap:8px 10px; align-items:center; padding:9px 0; border-top:1px solid var(--border);}
+  .op-row:first-of-type{border-top:none;}
+  .op-nome{font-weight:600; font-size:13.5px;}
+  .op-link, .op-obs, .imp-texto, .at-pedido, .imp-row select{background:var(--surface-2); border:1px solid var(--border); color:var(--text); padding:9px 11px; border-radius:var(--radius-sm); font-size:13px; font-family:var(--font-body); width:100%; min-width:0;}
+  .op-link:focus, .op-obs:focus, .imp-texto:focus{border-color:var(--accent); outline:none;}
+  .op-obs{grid-column:1 / -1; min-height:62px; resize:vertical;}
+  .op-row .btn-secondary, .op-row .btn-primary{padding:8px 13px; font-size:12.5px; text-decoration:none; white-space:nowrap;}
+  .op-abrir[aria-disabled]{opacity:.4; pointer-events:none;}
+  .btn-ops{background:transparent; border:1px solid color-mix(in srgb, var(--accent) 55%, var(--border)); color:var(--text); padding:11px 16px; border-radius:var(--radius-sm); font-size:14px; font-weight:600; font-family:var(--font-body); display:inline-flex; align-items:center; gap:8px; cursor:pointer;}
+  .btn-ops:hover{background:color-mix(in srgb, var(--accent) 10%, transparent);}
+  .at-acoes{display:flex; gap:14px; margin:10px 0 6px;}
+  .link-btn{background:none; border:none; color:var(--accent); font-size:12.5px; font-weight:600; cursor:pointer; padding:0; font-family:var(--font-body);}
+  .at-lista{display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:8px; max-height:46vh; overflow:auto; padding:2px;}
+  .at-op{display:flex; align-items:center; gap:8px; background:var(--surface-2); border:1px solid var(--border); border-radius:var(--radius-sm); padding:9px 11px; font-size:13px; cursor:pointer;}
+  .at-op input{accent-color:var(--accent);}
+  .at-nota{font-size:12px; color:var(--text-faint); margin:10px 0 0;}
+  .at-portais{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;}
+  .at-portais .btn-secondary{text-decoration:none; padding:8px 13px; font-size:13px;}
+  .at-pedido{resize:none;}
+  .imp-texto{min-height:110px; resize:vertical; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:12px;}
+  .imp-acoes{display:flex; justify-content:flex-end; margin-top:10px;}
+  .imp-resumo{margin:16px 0 10px; font-size:13.5px; color:var(--text-muted);}
+  .imp-resumo b{color:var(--text);}
+  .imp-sec{margin-top:14px;}
+  .imp-sec h3{font-size:13px; text-transform:uppercase; letter-spacing:.04em; color:var(--text-muted); margin:0 0 6px;}
+  .imp-sec h3 span{color:var(--accent); margin-left:4px;}
+  .imp-row{display:flex; gap:10px; align-items:flex-start; justify-content:space-between; padding:9px 0; border-top:1px solid var(--border); font-size:13px;}
+  .imp-row > span{flex:1; min-width:0;}
+  .imp-row small{color:var(--text-muted); font-size:12px; line-height:1.5;}
+  .imp-row input[type=checkbox]{margin-top:3px; accent-color:var(--accent);}
+  .imp-row select{max-width:300px;}
+  .imp-falta{color:var(--gold);}
+  @media(max-width:760px){ .op-row{grid-template-columns:1fr 1fr 1fr;} .op-nome, .op-link{grid-column:1 / -1;} .imp-row{flex-wrap:wrap;} .imp-row select{max-width:none;} }
 </style>
 </head>
 <body>
@@ -422,6 +459,10 @@
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v7M9 11l3 3 3-3"/></svg>
           Instalar app
         </button>
+        <button type="button" class="btn-ops" id="btnAtualizarOps" title="Atualizar status pelas operadoras">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/></svg>
+          Atualizar pelas operadoras
+        </button>
         <button class="btn-primary" id="btnNovo">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
           Nova venda
@@ -433,6 +474,7 @@
       <button type="button" data-page="painel" aria-current="page">Painel de vendas</button>
       <button type="button" data-page="comparar">Comparar períodos</button>
       <button type="button" data-page="corretores">Cadastro de corretores</button>
+      <button type="button" data-page="operadoras">Operadoras</button>
     </nav>
 
     <div id="page-painel">
@@ -489,6 +531,22 @@
         <div id="regImport"></div>
       </div>
       <div id="regList"></div>
+    </div>
+
+    <div id="page-operadoras" hidden>
+      <div class="panel">
+        <h2>Operadoras</h2>
+        <p class="hint">Cadastre o link do portal de cada operadora que vocês usam. Em "Observações", anote como chegar na lista de propostas e se a tela mostra o corretor. Senha não se anota aqui: cada pessoa faz o próprio login.</p>
+        <div class="reg-warn" id="opWarn" hidden>A planilha ainda está com a versão antiga do Apps Script, por isso os links não ficam salvos.</div>
+      </div>
+      <div id="opList"></div>
+      <div class="panel" id="impPanel">
+        <h2>Atualizar pela operadora</h2>
+        <p class="hint">O Claude cola aqui a lista que ele leu no portal da operadora. O painel liga cada proposta pelo nome do cliente e pela operadora e mostra a prévia. Nada é gravado sem você clicar em "Gravar na planilha".</p>
+        <textarea class="imp-texto" id="impTexto" placeholder='[{"operadora":"Amil","cliente":"Nome do cliente","numeroProposta":"123","status":"Em análise","valor":1500,"vidas":3,"corretor":"","dataEmissao":"2026-12-01"}]'></textarea>
+        <div class="imp-acoes"><button type="button" class="btn-primary" id="btnImpPrevia">Ver prévia</button></div>
+        <div id="impPrevia" aria-live="polite"></div>
+      </div>
     </div>
 
     <div id="page-comparar" hidden>
@@ -784,6 +842,8 @@
       state.hasAux = Array.isArray(data.corretores);
       state.corretores = (data.corretores||[]).map(normC).filter(c=>c.nome);
       state.metas = data.metas || {};
+      state.operadorasDisponivel = !!data.operadoras;
+      state.operadoras = data.operadoras || {};
       state.vendas.forEach(v=>{ v.corretor = canonCorretor(v.corretor); });
     }catch(e){
       state.vendas = [];
@@ -1235,15 +1295,271 @@
     els.inputCorretor.value = selected || '';
   }
 
+
+  // ---------- v6: operadoras (links dos portais) e atualização pelas operadoras ----------
+  const GRUPOS_OPERADORAS = (()=>{
+    const uniq = a => [...new Set(a)];
+    return [
+      {nome:'Saúde', lista: uniq([...OPERADORAS_POR_PORTE['Saúde PME'], ...OPERADORAS_POR_PORTE['Saúde PF']]).sort(ptCmp)},
+      {nome:'Odonto', lista: uniq([...OPERADORAS_POR_PORTE['Odonto PME'], ...OPERADORAS_POR_PORTE['Odonto PF']]).sort(ptCmp)},
+      {nome:'Adesão (administradoras)', lista: OPERADORAS_POR_PORTE['Adesão'].slice().sort(ptCmp)},
+    ];
+  })();
+  const TODAS_OPERADORAS = [...new Set(GRUPOS_OPERADORAS.flatMap(g=>g.lista))];
+  const STATUS_KEYS = STATUS_LIST.map(s=>s.key);
+  Object.assign(els, {
+    pageOperadoras:$('page-operadoras'), opList:$('opList'), opWarn:$('opWarn'),
+    btnAtualizarOps:$('btnAtualizarOps'), impTexto:$('impTexto'), btnImpPrevia:$('btnImpPrevia'), impPrevia:$('impPrevia'),
+  });
+  state.operadoras = state.operadoras || {};
+
+  function opInfo(nome){ return (state.operadoras && state.operadoras[nome]) || {link:'', observacao:''}; }
+  function linkSeguro(l){
+    l = String(l||'').trim(); if(!l) return '';
+    if(/^[a-z][a-z0-9+.-]*:/i.test(l) && !/^https?:\/\//i.test(l)) return ''; // só endereços de site (http/https)
+    if(!/^https?:\/\//i.test(l)) l = 'https://'+l;
+    return /^https?:\/\/[^\s\/"'<>]+\.[^\s"'<>]+$/i.test(l) ? l : '';
+  }
+  // nome canônico da operadora em qualquer porte (Amil ≠ Amil Dental)
+  function canonGeral(op){
+    const k = semAcento(op);
+    const direto = TODAS_OPERADORAS.find(o=>semAcento(o)===k);
+    if(direto) return direto;
+    return OPERADORA_ALIAS[k] || String(op||'').trim();
+  }
+  function porteDe(op){
+    for(const p of ['Saúde PME','Adesão','Odonto PME','Saúde PF','Odonto PF']) if((OPERADORAS_POR_PORTE[p]||[]).includes(op)) return p;
+    return '';
+  }
+  // nome do cliente sem acento, pontuação e terminações de empresa
+  const SUFIXOS = new Set(['ltda','me','epp','eireli','sa','s a','mei','ss','cia','limitada']);
+  function chaveCliente(s){
+    let k = semAcento(s).replace(/s\/a\b/g,' sa ').replace(/&/g,' e ').replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
+    let partes = k.split(' ');
+    while(partes.length > 1 && SUFIXOS.has(partes[partes.length-1])) partes.pop();
+    return partes.join(' ');
+  }
+
+  // --- aba Operadoras ---
+  function renderOperadorasPage(){
+    const semScript = !state.operadorasDisponivel;
+    els.opWarn.hidden = !semScript;
+    const extras = Object.keys(state.operadoras||{}).filter(n=>!TODAS_OPERADORAS.includes(n)).sort(ptCmp);
+    const grupos = extras.length ? GRUPOS_OPERADORAS.concat([{nome:'Outras', lista:extras}]) : GRUPOS_OPERADORAS;
+    els.opList.innerHTML = grupos.map(g=>`
+      <div class="panel op-grupo">
+        <h2>${escapeHtml(g.nome)} <span class="op-cont">${g.lista.filter(n=>opInfo(n).link).length} de ${g.lista.length} com link</span></h2>
+        ${g.lista.map(n=>{ const i = opInfo(n); const l = linkSeguro(i.link); return `
+        <div class="op-row" data-op="${escapeHtml(n)}">
+          <div class="op-nome">${escapeHtml(n)}</div>
+          <input class="op-link" type="url" inputmode="url" placeholder="Cole aqui o link do portal" value="${escapeHtml(i.link||'')}" ${semScript?'disabled':''}>
+          <a class="btn-secondary op-abrir" ${l?`href="${escapeHtml(l)}"`:''} target="_blank" rel="noopener noreferrer" ${l?'':'aria-disabled="true"'}>Abrir</a>
+          <button type="button" class="btn-secondary op-obs-btn" aria-expanded="${i.observacao?'true':'false'}">${i.observacao?'Observações ✓':'Observações'}</button>
+          <button type="button" class="btn-primary op-salvar" hidden>Salvar</button>
+          <textarea class="op-obs" placeholder="Como chegar na lista de propostas, se mostra o corretor, como os status aparecem…" ${i.observacao?'':'hidden'} ${semScript?'disabled':''}>${escapeHtml(i.observacao||'')}</textarea>
+        </div>`; }).join('')}
+      </div>`).join('');
+  }
+  function opRowAlterada(row){
+    const i = opInfo(row.dataset.op);
+    const mudou = row.querySelector('.op-link').value.trim()!==(i.link||'') || row.querySelector('.op-obs').value.trim()!==(i.observacao||'');
+    row.querySelector('.op-salvar').hidden = !mudou;
+  }
+  function salvarOperadora(row){
+    const nome = row.dataset.op;
+    const bruto = row.querySelector('.op-link').value.trim();
+    const link = bruto ? linkSeguro(bruto) : '';
+    if(bruto && !link){ showToast('Esse link não parece um endereço de site. Confira e tente de novo.', 'error', 5000); return; }
+    const observacao = row.querySelector('.op-obs').value.trim();
+    state.operadoras[nome] = {link, observacao};
+    commit('setOperadora', {operadora:nome, link, observacao}, 'link da '+nome);
+    renderOperadorasPage();
+  }
+  els.opList.addEventListener('input', e=>{ const row = e.target.closest('.op-row'); if(row) opRowAlterada(row); });
+  els.opList.addEventListener('click', e=>{
+    const row = e.target.closest('.op-row'); if(!row) return;
+    if(e.target.closest('.op-salvar')) salvarOperadora(row);
+    else if(e.target.closest('.op-obs-btn')){ const t = row.querySelector('.op-obs'); t.hidden = !t.hidden; e.target.closest('.op-obs-btn').setAttribute('aria-expanded', String(!t.hidden)); if(!t.hidden) t.focus(); }
+    else if(e.target.closest('.op-abrir[aria-disabled]')) e.preventDefault();
+  });
+  els.opList.addEventListener('keydown', e=>{ if(e.key==='Enter' && e.target.classList.contains('op-link')){ e.preventDefault(); salvarOperadora(e.target.closest('.op-row')); } });
+
+  // --- botão "Atualizar pelas operadoras" ---
+  const PAINEL_NOME = document.querySelector('.brand h1').textContent.trim();
+  function pedidoTexto(ops){ return 'Atualize as propostas das operadoras ' + ops.join(', ') + ' no painel "' + PAINEL_NOME + '" (' + location.href.split('#')[0].split('?')[0] + ').'; }
+  function abrirAtualizacao(){
+    const comLink = TODAS_OPERADORAS.concat(Object.keys(state.operadoras||{}).filter(n=>!TODAS_OPERADORAS.includes(n))).filter(n=>linkSeguro(opInfo(n).link));
+    let ultima = []; try{ ultima = JSON.parse(localStorage.getItem('atualizacao-operadoras')||'{}').ops || []; }catch(e){}
+    const ov = document.createElement('div');
+    ov.className = 'overlay open'; ov.style.zIndex = '150';
+    const passo1 = () => `
+      <div class="modal-head"><h3 id="atTitulo">Atualizar pelas operadoras</h3><button class="icon-btn" type="button" data-fechar aria-label="Fechar">✕</button></div>
+      ${comLink.length ? `<p class="cf-txt">Marque as operadoras que vão ser atualizadas agora.</p>
+      <div class="at-acoes"><button type="button" class="link-btn" data-todas>Marcar todas</button><button type="button" class="link-btn" data-nenhuma>Desmarcar</button></div>
+      <div class="at-lista">${comLink.map(n=>`<label class="at-op"><input type="checkbox" value="${escapeHtml(n)}" ${ultima.includes(n)?'checked':''}> ${escapeHtml(n)}</label>`).join('')}</div>
+      <p class="at-nota">Só aparecem as operadoras com link cadastrado na aba Operadoras.</p>
+      <div class="modal-actions"><button type="button" class="btn-secondary" data-fechar>Cancelar</button><button type="button" class="btn-primary" data-comecar>Começar atualização</button></div>`
+      : `<p class="cf-txt">Nenhuma operadora tem link cadastrado ainda. Cadastre os links na aba <b>Operadoras</b> e volte aqui.</p>
+      <div class="modal-actions"><button type="button" class="btn-secondary" data-fechar>Fechar</button><button type="button" class="btn-primary" data-irops>Ir para Operadoras</button></div>`}`;
+    const passo2 = ops => `
+      <div class="modal-head"><h3 id="atTitulo">Atualização de ${ops.length} operadora${ops.length>1?'s':''}</h3><button class="icon-btn" type="button" data-fechar aria-label="Fechar">✕</button></div>
+      <ol class="app-passos">
+        <li>Abra cada portal abaixo, faça a <b>verificação</b> e o <b>login</b>.</li>
+        <li>Cole no Claude o pedido abaixo (já foi copiado). Ele lê as propostas e traz a prévia aqui no painel.</li>
+        <li>Confira a prévia e clique em <b>Gravar</b>.</li>
+      </ol>
+      <div class="at-portais">${ops.map(n=>`<a class="btn-secondary" href="${escapeHtml(linkSeguro(opInfo(n).link))}" target="_blank" rel="noopener noreferrer">Abrir ${escapeHtml(n)} ↗</a>`).join('')}</div>
+      <label class="field" style="margin-top:14px;"><span>Pedido para o Claude</span><textarea class="at-pedido" readonly rows="3">${escapeHtml(pedidoTexto(ops))}</textarea></label>
+      <div class="modal-actions"><button type="button" class="btn-secondary" data-copiar>Copiar de novo</button><button type="button" class="btn-primary" data-fechar>Pronto</button></div>`;
+    ov.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="atTitulo" style="max-width:520px;">${passo1()}</div>`;
+    const modal = ov.querySelector('.modal');
+    const fechar = () => { ov.remove(); document.removeEventListener('keydown', esc, true); };
+    const esc = e => { if(e.key==='Escape'){ e.stopPropagation(); e.preventDefault(); fechar(); } };
+    const copiar = async txt => { try{ await navigator.clipboard.writeText(txt); showToast('Pedido copiado. Cole no Claude.', null, 3500); }catch(e){ const t = modal.querySelector('.at-pedido'); if(t){ t.focus(); t.select(); } showToast('Copie o pedido da caixa de texto.', null, 4000); } };
+    ov.addEventListener('click', e=>{
+      if(e.target===ov || e.target.closest('[data-fechar]')) return fechar();
+      if(e.target.closest('[data-irops]')){ fechar(); setPage('operadoras'); return; }
+      if(e.target.closest('[data-todas]')) modal.querySelectorAll('.at-op input').forEach(c=>c.checked=true);
+      if(e.target.closest('[data-nenhuma]')) modal.querySelectorAll('.at-op input').forEach(c=>c.checked=false);
+      if(e.target.closest('[data-copiar]')) copiar(modal.querySelector('.at-pedido').value);
+      if(e.target.closest('[data-comecar]')){
+        const ops = [...modal.querySelectorAll('.at-op input:checked')].map(c=>c.value);
+        if(!ops.length){ showToast('Marque pelo menos uma operadora.', 'error', 3500); return; }
+        try{ localStorage.setItem('atualizacao-operadoras', JSON.stringify({ops, quando:Date.now()})); }catch(e){}
+        document.body.dataset.atualizacaoOperadoras = ops.join('|');
+        modal.innerHTML = passo2(ops);
+        copiar(pedidoTexto(ops));
+      }
+    });
+    document.addEventListener('keydown', esc, true);
+    document.body.appendChild(ov);
+  }
+  els.btnAtualizarOps.addEventListener('click', abrirAtualizacao);
+
+  // --- prévia: lista lida no portal → painel ---
+  let previa = null;
+  function lerLista(txt){
+    let arr;
+    try{ arr = JSON.parse(String(txt||'').trim()); }catch(e){ throw new Error('O texto colado não está no formato esperado (lista em JSON).'); }
+    if(!Array.isArray(arr)) arr = [arr];
+    return arr.filter(x=>x && typeof x==='object').map(x=>({
+      operadora: canonGeral(x.operadora),
+      cliente: String(x.cliente||x.empresa||'').trim(),
+      numeroProposta: String(x.numeroProposta||'').trim(),
+      status: String(x.status||'').trim(),
+      statusPortal: String(x.statusPortal||'').trim(),
+      valor: Number(String(x.valor??'').toString().replace(/[^\d,.-]/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.')) || 0,
+      vidas: Number(x.vidas)||0,
+      corretor: String(x.corretor||'').trim(),
+      dataEmissao: toISODate(x.dataEmissao||''),
+    })).filter(x=>x.cliente || x.numeroProposta);
+  }
+  function mudancasDe(v, it){
+    const m = [];
+    if(it.status && STATUS_KEYS.includes(it.status) && it.status!==v.status) m.push(['status', v.status, it.status]);
+    if(it.valor>0 && Math.abs(it.valor-(Number(v.valor)||0))>0.009) m.push(['valor', v.valor, it.valor]);
+    if(it.vidas>0 && it.vidas!==(Number(v.vidas)||0)) m.push(['vidas', v.vidas, it.vidas]);
+    if(it.numeroProposta && !String(v.numeroProposta||'').trim()) m.push(['numeroProposta', '', it.numeroProposta]);
+    if(it.corretor && !String(v.corretor||'').trim()) m.push(['corretor', '', canonCorretor(it.corretor)]);
+    return m;
+  }
+  function montarPrevia(itens){
+    const r = {atualizar:[], novas:[], confirmar:[], iguais:0, invalidas:[]};
+    for(const it of itens){
+      if(it.status && !STATUS_KEYS.includes(it.status)){ r.invalidas.push(Object.assign({motivo:'status "'+it.status+'" não existe no painel'}, it)); continue; }
+      const mesmaOp = state.vendas.filter(v=>canonGeral(v.operadora)===it.operadora);
+      const kc = chaveCliente(it.cliente), kn = normNum(it.numeroProposta);
+      const porNum = kn ? mesmaOp.filter(v=>normNum(v.numeroProposta)===kn) : [];
+      const porNome = kc ? mesmaOp.filter(v=>chaveCliente(v.empresa)===kc) : [];
+      let alvo = null, cands = [];
+      if(porNum.length===1) alvo = porNum[0];
+      else if(porNome.length===1 && (!kn || !normNum(porNome[0].numeroProposta) || normNum(porNome[0].numeroProposta)===kn)) alvo = porNome[0];
+      else if(porNome.length>1) cands = porNome;
+      else if(kc.length>=5){
+        cands = mesmaOp.filter(v=>{ const k = chaveCliente(v.empresa); return k.length>=5 && (k.includes(kc) || kc.includes(k)); });
+      }
+      if(!alvo && porNome.length===1 && kn && normNum(porNome[0].numeroProposta) && normNum(porNome[0].numeroProposta)!==kn) cands = porNome;
+      if(alvo){
+        const m = mudancasDe(alvo, it);
+        if(m.length) r.atualizar.push({it, v:alvo, m});
+        else r.iguais++;
+      } else if(cands.length) r.confirmar.push({it, cands});
+      else r.novas.push({it});
+    }
+    return r;
+  }
+  const NOME_CAMPO = {status:'Status', valor:'Valor', vidas:'Vidas', numeroProposta:'Nº da proposta', corretor:'Corretor'};
+  const fmtCampo = (k, x) => k==='valor' ? fmtCurrency(Number(x)||0) : (x==='' || x==null ? '—' : escapeHtml(String(x)));
+  function renderPrevia(){
+    const p = previa; if(!p){ els.impPrevia.innerHTML = ''; return; }
+    const linhaIt = it => `<b>${escapeHtml(it.cliente||'(sem nome)')}</b> · ${escapeHtml(it.operadora)}${it.numeroProposta?' · nº '+escapeHtml(it.numeroProposta):''}`;
+    const sec = (titulo, cls, corpo, n) => n ? `<div class="imp-sec ${cls}"><h3>${titulo} <span>${n}</span></h3>${corpo}</div>` : '';
+    els.impPrevia.innerHTML = `
+      <div class="imp-resumo"><b>${p.atualizar.length}</b> para atualizar · <b>${p.novas.length}</b> novas · <b>${p.confirmar.length}</b> para confirmar · ${p.iguais} sem mudança${p.invalidas.length?` · <b>${p.invalidas.length}</b> com problema`:''}</div>
+      ${sec('Atualizar', 'imp-atu', p.atualizar.map((a,i)=>`<label class="imp-row"><input type="checkbox" data-k="a${i}" checked><span>${linhaIt(a.it)}<br><small>${a.m.map(([k,de,para])=>`${NOME_CAMPO[k]}: ${fmtCampo(k,de)} → <b>${fmtCampo(k,para)}</b>`).join(' · ')}</small></span></label>`).join(''), p.atualizar.length)}
+      ${sec('Novas (não estão no painel)', 'imp-nov', p.novas.map((n,i)=>`<label class="imp-row"><input type="checkbox" data-k="n${i}" checked><span>${linhaIt(n.it)}<br><small>${escapeHtml(n.it.status||'Em análise')}${n.it.valor?' · '+fmtCurrency(n.it.valor):''}${n.it.vidas?' · '+n.it.vidas+' vidas':''}${n.it.corretor?' · '+escapeHtml(canonCorretor(n.it.corretor)):' · <span class="imp-falta">sem corretor: completar depois</span>'}</small></span></label>`).join(''), p.novas.length)}
+      ${sec('Confirmar', 'imp-conf', p.confirmar.map((c,i)=>`<div class="imp-row"><span>${linhaIt(c.it)}<br><small>Parecida com o que já está no painel. É qual?</small></span>
+        <select data-k="c${i}"><option value="">Ignorar por enquanto</option>${c.cands.map(v=>`<option value="${escapeHtml(v.id)}">Atualizar: ${escapeHtml(v.empresa)}${v.numeroProposta?' (nº '+escapeHtml(v.numeroProposta)+')':''} · ${escapeHtml(v.status)}</option>`).join('')}<option value="__nova">Lançar como venda nova</option></select></div>`).join(''), p.confirmar.length)}
+      ${sec('Com problema (não serão gravadas)', 'imp-inv', p.invalidas.map(x=>`<div class="imp-row"><span>${linhaIt(x)}<br><small>${escapeHtml(x.motivo)}</small></span></div>`).join(''), p.invalidas.length)}
+      ${(p.atualizar.length+p.novas.length+p.confirmar.length) ? `<div class="modal-actions"><button type="button" class="btn-secondary" id="btnImpCancelar">Descartar prévia</button><button type="button" class="btn-primary" id="btnImpGravar">Gravar na planilha</button></div>` : '<p class="hint">Nada para gravar: tudo já está igual no painel.</p>'}`;
+  }
+  function novaVendaDe(it){
+    const agora = Date.now(), hoje = todayISO();
+    const status = it.status || 'Em análise';
+    return { id: uid(), porte: porteDe(it.operadora), operadora: it.operadora, empresa: it.cliente, valor: it.valor||0,
+      dataEmissao: it.dataEmissao || hoje, corretor: it.corretor ? canonCorretor(it.corretor) : '', status,
+      numeroProposta: it.numeroProposta, dataVigencia:'', createdAt: agora, updatedAt: agora,
+      dataImplantacao: status==='Implantado' ? hoje : '', vidas: it.vidas||0, statusDesde: hoje };
+  }
+  function aplicarMudancas(v, it){
+    const m = mudancasDe(v, it); if(!m.length) return false;
+    m.forEach(([k,,para])=>{
+      if(k==='status'){ v.status = para; v.statusDesde = todayISO(); v.dataImplantacao = para==='Implantado' ? (v.dataImplantacao || todayISO()) : ''; }
+      else v[k] = para;
+    });
+    v.updatedAt = Date.now();
+    return true;
+  }
+  function gravarPrevia(){
+    const p = previa; if(!p) return;
+    const marcado = k => { const c = els.impPrevia.querySelector(`[data-k="${k}"]`); return c && c.checked; };
+    let atu = 0, nov = 0, semCorretor = 0;
+    const salvar = (v, msg) => commit('upsert', {venda: v}, msg);
+    p.atualizar.forEach((a,i)=>{ if(marcado('a'+i) && aplicarMudancas(a.v, a.it)){ salvar(a.v, (a.v.empresa||'venda')+' (operadora)'); atu++; } });
+    p.novas.forEach((n,i)=>{ if(marcado('n'+i)){ const v = novaVendaDe(n.it); state.vendas.push(v); salvar(v, 'nova: '+v.empresa); nov++; if(!v.corretor) semCorretor++; } });
+    p.confirmar.forEach((c,i)=>{
+      const s = els.impPrevia.querySelector(`[data-k="c${i}"]`); const val = s ? s.value : '';
+      if(val==='__nova'){ const v = novaVendaDe(c.it); state.vendas.push(v); salvar(v, 'nova: '+v.empresa); nov++; if(!v.corretor) semCorretor++; }
+      else if(val){ const v = state.vendas.find(x=>String(x.id)===val); if(v && aplicarMudancas(v, c.it)){ salvar(v, (v.empresa||'venda')+' (operadora)'); atu++; } }
+    });
+    previa = null; els.impTexto.value = ''; renderPrevia(); render();
+    showToast(`Enviando para a planilha: ${atu} atualizada${atu===1?'':'s'} e ${nov} nova${nov===1?'':'s'}.${semCorretor?' '+semCorretor+' sem corretor: complete pela lista.':''}`, null, 7000);
+  }
+  els.btnImpPrevia.addEventListener('click', ()=>{
+    try{
+      const itens = lerLista(els.impTexto.value);
+      if(!itens.length){ showToast('Nenhuma proposta encontrada no texto colado.', 'error', 4000); return; }
+      previa = montarPrevia(itens);
+      renderPrevia();
+      els.impPrevia.scrollIntoView({behavior:'smooth', block:'start'});
+    }catch(e){ showToast(e.message, 'error', 6000); }
+  });
+  els.impPrevia.addEventListener('click', e=>{
+    if(e.target.closest('#btnImpGravar')) gravarPrevia();
+    if(e.target.closest('#btnImpCancelar')){ previa = null; renderPrevia(); }
+  });
+
   // --- páginas e abas ---
   function setPage(p){
     state.page = p;
     els.pagePainel.hidden = p!=='painel';
     els.pageCorretores.hidden = p!=='corretores';
     els.pageComparar.hidden = p!=='comparar';
+    els.pageOperadoras.hidden = p!=='operadoras';
     document.querySelectorAll('#pageNav button').forEach(b=>{ if(b.dataset.page===p) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
     if(p==='corretores') renderCorretoresPage();
     if(p==='comparar') renderComparar();
+    if(p==='operadoras') renderOperadorasPage();
   }
 
   // --- listagem do mês (coerente com o que o painel mostra acima) ---
