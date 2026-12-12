@@ -443,6 +443,14 @@
   .imp-row input[type=checkbox]{margin-top:3px; accent-color:var(--accent);}
   .imp-row select{max-width:300px;}
   .imp-falta{color:var(--gold);}
+  .imp-card{background:var(--surface-2); border:1px solid var(--border); border-radius:var(--radius-md); padding:16px 18px; margin-top:16px;}
+  .imp-card .imp-resumo{margin:0 0 8px; font-size:14.5px;}
+  .imp-curto{margin:0 0 4px; padding-left:18px; font-size:13px; color:var(--text-muted); line-height:1.7;}
+  .imp-curto b{color:var(--text);}
+  .imp-aviso{font-size:12.5px; color:var(--gold); margin:8px 0 0;}
+  .imp-card .modal-actions{margin-top:14px;}
+  .imp-det{margin-top:12px;}
+  .imp-det summary{cursor:pointer; font-size:13px; font-weight:600; color:var(--accent);}
   @media(max-width:760px){ .op-row{grid-template-columns:1fr 1fr 1fr;} .op-nome, .op-link{grid-column:1 / -1;} .imp-row{flex-wrap:wrap;} .imp-row select{max-width:none;} }
 </style>
 </head>
@@ -1459,9 +1467,15 @@
     if(it.status && STATUS_KEYS.includes(it.status) && it.status!==v.status) m.push(['status', v.status, it.status]);
     if(it.valor>0 && Math.abs(it.valor-(Number(v.valor)||0))>0.009) m.push(['valor', v.valor, it.valor]);
     if(it.vidas>0 && it.vidas!==(Number(v.vidas)||0)) m.push(['vidas', v.vidas, it.vidas]);
-    if(it.numeroProposta && !String(v.numeroProposta||'').trim()) m.push(['numeroProposta', '', it.numeroProposta]);
+    if(it.numeroProposta && normNum(it.numeroProposta)!==normNum(v.numeroProposta)) m.push(['numeroProposta', v.numeroProposta||'', it.numeroProposta]);
     if(it.corretor && !String(v.corretor||'').trim()) m.push(['corretor', '', canonCorretor(it.corretor)]);
     return m;
+  }
+  // entre propostas com o mesmo nome, a que está em andamento e foi mexida por último
+  function melhorDe(lista){
+    const andamento = lista.filter(v=>v.status!=='Cancelado' && v.status!=='Implantado');
+    const pool = andamento.length ? andamento : lista;
+    return pool.slice().sort((a,b)=>(Number(b.updatedAt)||0)-(Number(a.updatedAt)||0))[0];
   }
   function montarPrevia(itens){
     const r = {atualizar:[], novas:[], confirmar:[], iguais:0, invalidas:[]};
@@ -1473,12 +1487,10 @@
       const porNome = kc ? mesmaOp.filter(v=>chaveCliente(v.empresa)===kc) : [];
       let alvo = null, cands = [];
       if(porNum.length===1) alvo = porNum[0];
-      else if(porNome.length===1 && (!kn || !normNum(porNome[0].numeroProposta) || normNum(porNome[0].numeroProposta)===kn)) alvo = porNome[0];
-      else if(porNome.length>1) cands = porNome;
+      else if(porNome.length) alvo = melhorDe(porNome); // mesmo nome na mesma operadora: só atualiza
       else if(kc.length>=5){
         cands = mesmaOp.filter(v=>{ const k = chaveCliente(v.empresa); return k.length>=5 && (k.includes(kc) || kc.includes(k)); });
       }
-      if(!alvo && porNome.length===1 && kn && normNum(porNome[0].numeroProposta) && normNum(porNome[0].numeroProposta)!==kn) cands = porNome;
       if(alvo){
         const m = mudancasDe(alvo, it);
         if(m.length) r.atualizar.push({it, v:alvo, m});
@@ -1494,14 +1506,23 @@
     const p = previa; if(!p){ els.impPrevia.innerHTML = ''; return; }
     const linhaIt = it => `<b>${escapeHtml(it.cliente||'(sem nome)')}</b> · ${escapeHtml(it.operadora)}${it.numeroProposta?' · nº '+escapeHtml(it.numeroProposta):''}`;
     const sec = (titulo, cls, corpo, n) => n ? `<div class="imp-sec ${cls}"><h3>${titulo} <span>${n}</span></h3>${corpo}</div>` : '';
+    const total = p.atualizar.length + p.novas.length;
+    const curto = a => { const st = a.m.find(x=>x[0]==='status'); const outros = a.m.filter(x=>x[0]!=='status').map(x=>NOME_CAMPO[x[0]].toLowerCase()); return `<li><b>${escapeHtml(a.v.empresa||a.it.cliente)}</b>: ${st ? escapeHtml(st[1])+' → <b>'+escapeHtml(st[2])+'</b>' : ''}${st && outros.length ? ' · ' : ''}${outros.length ? 'atualiza '+outros.join(', ') : ''}</li>`; };
     els.impPrevia.innerHTML = `
-      <div class="imp-resumo"><b>${p.atualizar.length}</b> para atualizar · <b>${p.novas.length}</b> novas · <b>${p.confirmar.length}</b> para confirmar · ${p.iguais} sem mudança${p.invalidas.length?` · <b>${p.invalidas.length}</b> com problema`:''}</div>
+      <div class="imp-card">
+        <div class="imp-resumo">${total ? `<b>${p.atualizar.length}</b> proposta${p.atualizar.length===1?'':'s'} para atualizar e <b>${p.novas.length}</b> nova${p.novas.length===1?'':'s'}` : 'Nenhuma mudança encontrada'}${p.iguais?` · ${p.iguais} já ${p.iguais===1?'estava':'estavam'} em dia`:''}</div>
+        ${p.atualizar.length ? `<ul class="imp-curto">${p.atualizar.map(curto).join('')}</ul>` : ''}
+        ${p.novas.length ? `<ul class="imp-curto">${p.novas.map(n=>`<li><b>${escapeHtml(n.it.cliente)}</b>: nova · ${escapeHtml(n.it.status||'Em análise')}${n.it.corretor?'':' · <span class="imp-falta">sem corretor</span>'}</li>`).join('')}</ul>` : ''}
+        ${(p.confirmar.length || p.invalidas.length) ? `<p class="imp-aviso">${p.confirmar.length ? `${p.confirmar.length} com nome parecido ${p.confirmar.length===1?'fica':'ficam'} de fora até você confirmar em "Ver detalhes". ` : ''}${p.invalidas.length ? `${p.invalidas.length} com status que o painel não conhece não ${p.invalidas.length===1?'será gravada':'serão gravadas'}.` : ''}</p>` : ''}
+        ${total || p.confirmar.length ? `<div class="modal-actions"><button type="button" class="btn-secondary" id="btnImpCancelar">Descartar</button><button type="button" class="btn-primary" id="btnImpGravar">Aceitar e gravar</button></div>` : ''}
+      </div>
+      <details class="imp-det"${p.confirmar.length?' open':''}><summary>Ver detalhes${p.confirmar.length?' e confirmar':''}</summary>
       ${sec('Atualizar', 'imp-atu', p.atualizar.map((a,i)=>`<label class="imp-row"><input type="checkbox" data-k="a${i}" checked><span>${linhaIt(a.it)}<br><small>${a.m.map(([k,de,para])=>`${NOME_CAMPO[k]}: ${fmtCampo(k,de)} → <b>${fmtCampo(k,para)}</b>`).join(' · ')}</small></span></label>`).join(''), p.atualizar.length)}
       ${sec('Novas (não estão no painel)', 'imp-nov', p.novas.map((n,i)=>`<label class="imp-row"><input type="checkbox" data-k="n${i}" checked><span>${linhaIt(n.it)}<br><small>${escapeHtml(n.it.status||'Em análise')}${n.it.valor?' · '+fmtCurrency(n.it.valor):''}${n.it.vidas?' · '+n.it.vidas+' vidas':''}${n.it.corretor?' · '+escapeHtml(canonCorretor(n.it.corretor)):' · <span class="imp-falta">sem corretor: completar depois</span>'}</small></span></label>`).join(''), p.novas.length)}
       ${sec('Confirmar', 'imp-conf', p.confirmar.map((c,i)=>`<div class="imp-row"><span>${linhaIt(c.it)}<br><small>Parecida com o que já está no painel. É qual?</small></span>
         <select data-k="c${i}"><option value="">Ignorar por enquanto</option>${c.cands.map(v=>`<option value="${escapeHtml(v.id)}">Atualizar: ${escapeHtml(v.empresa)}${v.numeroProposta?' (nº '+escapeHtml(v.numeroProposta)+')':''} · ${escapeHtml(v.status)}</option>`).join('')}<option value="__nova">Lançar como venda nova</option></select></div>`).join(''), p.confirmar.length)}
       ${sec('Com problema (não serão gravadas)', 'imp-inv', p.invalidas.map(x=>`<div class="imp-row"><span>${linhaIt(x)}<br><small>${escapeHtml(x.motivo)}</small></span></div>`).join(''), p.invalidas.length)}
-      ${(p.atualizar.length+p.novas.length+p.confirmar.length) ? `<div class="modal-actions"><button type="button" class="btn-secondary" id="btnImpCancelar">Descartar prévia</button><button type="button" class="btn-primary" id="btnImpGravar">Gravar na planilha</button></div>` : '<p class="hint">Nada para gravar: tudo já está igual no painel.</p>'}`;
+      </details>`;
   }
   function novaVendaDe(it){
     const agora = Date.now(), hoje = todayISO();
@@ -1548,7 +1569,6 @@
     if(e.target.closest('#btnImpGravar')) gravarPrevia();
     if(e.target.closest('#btnImpCancelar')){ previa = null; renderPrevia(); }
   });
-
   // --- páginas e abas ---
   function setPage(p){
     state.page = p;
