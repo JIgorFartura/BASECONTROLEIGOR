@@ -551,7 +551,7 @@
       <div class="panel" id="impPanel">
         <h2>Atualizar pela operadora</h2>
         <p class="hint">O Claude cola aqui a lista que ele leu no portal da operadora. O painel liga cada proposta pelo nome do cliente e pela operadora e mostra a prévia. Nada é gravado sem você clicar em "Gravar na planilha".</p>
-        <textarea class="imp-texto" id="impTexto" placeholder='[{"operadora":"Amil","cliente":"Nome do cliente","numeroProposta":"123","status":"Em análise","valor":1500,"vidas":3,"corretor":"","dataEmissao":"2026-12-01"}]'></textarea>
+        <textarea class="imp-texto" id="impTexto" placeholder='[{"operadora":"Amil","cliente":"Nome do cliente","numeroProposta":"123","status":"Em análise","valor":1500,"vidas":3,"corretor":"","dataEmissao":"2026-12-01","dataVigencia":"2027-01-01"}]'></textarea>
         <div class="imp-acoes"><button type="button" class="btn-primary" id="btnImpPrevia">Ver prévia</button></div>
         <div id="impPrevia" aria-live="polite"></div>
       </div>
@@ -1446,6 +1446,12 @@
 
   // --- prévia: lista lida no portal → painel ---
   let previa = null;
+  // datas do portal vêm no formato brasileiro (dia/mês/ano)
+  function dataBR(v){
+    const m = String(v||'').trim().match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2}|\d{4})$/);
+    if(m){ const a = m[3].length===2 ? '20'+m[3] : m[3]; return a+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0'); }
+    return toISODate(v||'');
+  }
   function lerLista(txt){
     let arr;
     try{ arr = JSON.parse(String(txt||'').trim()); }catch(e){ throw new Error('O texto colado não está no formato esperado (lista em JSON).'); }
@@ -1459,7 +1465,8 @@
       valor: Number(String(x.valor??'').toString().replace(/[^\d,.-]/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.')) || 0,
       vidas: Number(x.vidas)||0,
       corretor: String(x.corretor||'').trim(),
-      dataEmissao: toISODate(x.dataEmissao||''),
+      dataEmissao: dataBR(x.dataEmissao),
+      dataVigencia: dataBR(x.dataVigencia||x.vigencia),
     })).filter(x=>x.cliente || x.numeroProposta);
   }
   function mudancasDe(v, it){
@@ -1469,6 +1476,7 @@
     if(it.vidas>0 && it.vidas!==(Number(v.vidas)||0)) m.push(['vidas', v.vidas, it.vidas]);
     if(it.numeroProposta && normNum(it.numeroProposta)!==normNum(v.numeroProposta)) m.push(['numeroProposta', v.numeroProposta||'', it.numeroProposta]);
     if(it.corretor && !String(v.corretor||'').trim()) m.push(['corretor', '', canonCorretor(it.corretor)]);
+    if(it.dataVigencia && !String(v.dataVigencia||'').trim()) m.push(['dataVigencia', '', it.dataVigencia]);
     return m;
   }
   // entre propostas com o mesmo nome, a que está em andamento e foi mexida por último
@@ -1500,8 +1508,8 @@
     }
     return r;
   }
-  const NOME_CAMPO = {status:'Status', valor:'Valor', vidas:'Vidas', numeroProposta:'Nº da proposta', corretor:'Corretor'};
-  const fmtCampo = (k, x) => k==='valor' ? fmtCurrency(Number(x)||0) : (x==='' || x==null ? '—' : escapeHtml(String(x)));
+  const NOME_CAMPO = {status:'Status', valor:'Valor', vidas:'Vidas', numeroProposta:'Nº da proposta', corretor:'Corretor', dataVigencia:'Vigência'};
+  const fmtCampo = (k, x) => k==='valor' ? fmtCurrency(Number(x)||0) : (k==='dataVigencia' && x) ? fmtDateBR(x) : (x==='' || x==null ? '—' : escapeHtml(String(x)));
   function renderPrevia(){
     const p = previa; if(!p){ els.impPrevia.innerHTML = ''; return; }
     const linhaIt = it => `<b>${escapeHtml(it.cliente||'(sem nome)')}</b> · ${escapeHtml(it.operadora)}${it.numeroProposta?' · nº '+escapeHtml(it.numeroProposta):''}`;
@@ -1512,13 +1520,13 @@
       <div class="imp-card">
         <div class="imp-resumo">${total ? `<b>${p.atualizar.length}</b> proposta${p.atualizar.length===1?'':'s'} para atualizar e <b>${p.novas.length}</b> nova${p.novas.length===1?'':'s'}` : 'Nenhuma mudança encontrada'}${p.iguais?` · ${p.iguais} já ${p.iguais===1?'estava':'estavam'} em dia`:''}</div>
         ${p.atualizar.length ? `<ul class="imp-curto">${p.atualizar.map(curto).join('')}</ul>` : ''}
-        ${p.novas.length ? `<ul class="imp-curto">${p.novas.map(n=>`<li><b>${escapeHtml(n.it.cliente)}</b>: nova · ${escapeHtml(n.it.status||'Em análise')}${n.it.corretor?'':' · <span class="imp-falta">sem corretor</span>'}</li>`).join('')}</ul>` : ''}
+        ${p.novas.length ? `<ul class="imp-curto">${p.novas.map(n=>`<li><b>${escapeHtml(n.it.cliente)}</b>: nova · ${escapeHtml(n.it.status||'Em análise')}${n.it.dataVigencia?' · vigência '+fmtDateBR(n.it.dataVigencia):''}${n.it.corretor?'':' · <span class="imp-falta">sem corretor</span>'}</li>`).join('')}</ul>` : ''}
         ${(p.confirmar.length || p.invalidas.length) ? `<p class="imp-aviso">${p.confirmar.length ? `${p.confirmar.length} com nome parecido ${p.confirmar.length===1?'fica':'ficam'} de fora até você confirmar em "Ver detalhes". ` : ''}${p.invalidas.length ? `${p.invalidas.length} com status que o painel não conhece não ${p.invalidas.length===1?'será gravada':'serão gravadas'}.` : ''}</p>` : ''}
         ${total || p.confirmar.length ? `<div class="modal-actions"><button type="button" class="btn-secondary" id="btnImpCancelar">Descartar</button><button type="button" class="btn-primary" id="btnImpGravar">Aceitar e gravar</button></div>` : ''}
       </div>
       <details class="imp-det"${p.confirmar.length?' open':''}><summary>Ver detalhes${p.confirmar.length?' e confirmar':''}</summary>
       ${sec('Atualizar', 'imp-atu', p.atualizar.map((a,i)=>`<label class="imp-row"><input type="checkbox" data-k="a${i}" checked><span>${linhaIt(a.it)}<br><small>${a.m.map(([k,de,para])=>`${NOME_CAMPO[k]}: ${fmtCampo(k,de)} → <b>${fmtCampo(k,para)}</b>`).join(' · ')}</small></span></label>`).join(''), p.atualizar.length)}
-      ${sec('Novas (não estão no painel)', 'imp-nov', p.novas.map((n,i)=>`<label class="imp-row"><input type="checkbox" data-k="n${i}" checked><span>${linhaIt(n.it)}<br><small>${escapeHtml(n.it.status||'Em análise')}${n.it.valor?' · '+fmtCurrency(n.it.valor):''}${n.it.vidas?' · '+n.it.vidas+' vidas':''}${n.it.corretor?' · '+escapeHtml(canonCorretor(n.it.corretor)):' · <span class="imp-falta">sem corretor: completar depois</span>'}</small></span></label>`).join(''), p.novas.length)}
+      ${sec('Novas (não estão no painel)', 'imp-nov', p.novas.map((n,i)=>`<label class="imp-row"><input type="checkbox" data-k="n${i}" checked><span>${linhaIt(n.it)}<br><small>${escapeHtml(n.it.status||'Em análise')}${n.it.valor?' · '+fmtCurrency(n.it.valor):''}${n.it.vidas?' · '+n.it.vidas+' vidas':''}${n.it.dataVigencia?' · vigência '+fmtDateBR(n.it.dataVigencia):''}${n.it.corretor?' · '+escapeHtml(canonCorretor(n.it.corretor)):' · <span class="imp-falta">sem corretor: completar depois</span>'}</small></span></label>`).join(''), p.novas.length)}
       ${sec('Confirmar', 'imp-conf', p.confirmar.map((c,i)=>`<div class="imp-row"><span>${linhaIt(c.it)}<br><small>Parecida com o que já está no painel. É qual?</small></span>
         <select data-k="c${i}"><option value="">Ignorar por enquanto</option>${c.cands.map(v=>`<option value="${escapeHtml(v.id)}">Atualizar: ${escapeHtml(v.empresa)}${v.numeroProposta?' (nº '+escapeHtml(v.numeroProposta)+')':''} · ${escapeHtml(v.status)}</option>`).join('')}<option value="__nova">Lançar como venda nova</option></select></div>`).join(''), p.confirmar.length)}
       ${sec('Com problema (não serão gravadas)', 'imp-inv', p.invalidas.map(x=>`<div class="imp-row"><span>${linhaIt(x)}<br><small>${escapeHtml(x.motivo)}</small></span></div>`).join(''), p.invalidas.length)}
@@ -1529,7 +1537,7 @@
     const status = it.status || 'Em análise';
     return { id: uid(), porte: porteDe(it.operadora), operadora: it.operadora, empresa: it.cliente, valor: it.valor||0,
       dataEmissao: it.dataEmissao || hoje, corretor: it.corretor ? canonCorretor(it.corretor) : '', status,
-      numeroProposta: it.numeroProposta, dataVigencia:'', createdAt: agora, updatedAt: agora,
+      numeroProposta: it.numeroProposta, dataVigencia: it.dataVigencia||'', createdAt: agora, updatedAt: agora,
       dataImplantacao: status==='Implantado' ? hoje : '', vidas: it.vidas||0, statusDesde: hoje };
   }
   function aplicarMudancas(v, it){
