@@ -1,0 +1,39 @@
+{
+  "id": "/BASECONTROLEIGOR/registro-vendas-viviane-gomes.html",
+  "name": "Relatório de vendas Viviane Gomes",
+  "short_name": "Viviane",
+  "description": "Painel de propostas e vendas — planos de saúde e odonto",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "start_url": "./registro-vendas-viviane-gomes.html",
+  "scope": "./registro-vendas-viviane-gomes.html",
+  "display": "standalone",
+  "background_color": "#14110A",
+  "theme_color": "#14110A",
+  "icons": [
+    {
+      "src": "icone-viviane-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icone-viviane-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icone-viviane-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icone-viviane-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
